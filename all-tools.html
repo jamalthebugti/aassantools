@@ -9,7 +9,9 @@
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f3f6ef;color:#122318;line-height:1.5}
 .embed body{background:transparent}.embed header{display:none}
 header{background:#0f2a1c;color:#fff;text-align:center;padding:26px 16px}
-h1,h2{font-family:'Bricolage Grotesque',Arial,sans-serif;margin:0 0 10px}main{max-width:1000px;margin:auto;padding:14px 4px 24px}
+h1,h2{font-family:'Bricolage Grotesque',Arial,sans-serif;margin:0 0 10px}main{width:100%;margin:auto;padding:14px 12px 24px}
+#tool,#view>.btn,#search{max-width:1100px;margin-left:auto;margin-right:auto}#tool{width:100%}
+@media(min-width:900px){#grid{grid-template-columns:repeat(5,1fr)!important}#grid button{min-height:150px}}
 input,select,textarea{display:block;width:100%;font:1rem Inter,Arial;padding:12px;margin:5px 0 14px;border:1.5px solid #cdd8ca;border-radius:12px;background:#fff;color:#122318}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #f2c14e;outline-offset:1px}
 label{font-weight:700;font-size:.85rem}
@@ -147,12 +149,69 @@ btn('Read aloud',function(){speechSynthesis.cancel();var u=new SpeechSynthesisUt
 btn('Speak to type',function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return say('Voice typing is not supported in this browser. Try Chrome.');var r=new R();r.lang=val('l');r.onresult=function(e){$('t').value+=e.results[0][0].transcript+' '};r.onerror=function(e){say('Microphone error: '+e.error)};r.onend=function(){if($('out').textContent==='Listening...')say('')};say('Listening...');r.start()});
 say('Voice typing may send your audio to your browser’s speech service.')});
 
-function route(){var t=T.filter(function(x){return '#'+x.id===location.hash})[0];
+var TM;
+function rnd(n){var r=new Uint32Array(1),max=4294967296-4294967296%n;do crypto.getRandomValues(r);while(r[0]>=max);return r[0]%n}
+function calc(id,icon,name,html,fn,label){add(id,icon,name,html,function(){btn(label||'Calculate',function(){var t=fn();if(t!==undefined)say(t)})})}
+function need(ok){if(!ok)throw Error('Fill in the boxes with valid numbers')}
+
+calc('land','🗺️','Land Area Converter',I('v','Area')+S('a','Unit',['Marla','Kanal','Acre','Murabba','Square foot','Square yard','Square metre'])+S('m','Marla size (sq ft)',['225','250','272.25']),function(){var v=num('v'),m=+val('m');need(v>=0);
+var U={Marla:m,Kanal:20*m,Acre:43560,Murabba:1089000,'Square foot':1,'Square yard':9,'Square metre':10.7639104},s=v*U[val('a')];return Object.keys(U).map(function(k){return k+': '+f(s/U[k])}).join('\n')},'Convert');
+
+calc('gold','🪙','Gold Price Calculator',I('r','Today’s 24K rate per tola (Rs)')+I('t','Tola')+I('m','Masha')+I('g','Ratti')+S('k','Karat',['24','22','21','18'])+I('x','Making charges (Rs)'),function(){var r=num('r'),w=(num('t')||0)+(num('m')||0)/12+(num('g')||0)/96;need(r>0&&w>0);var v=r*w*val('k')/24;return 'Weight: '+f(w*11.6638)+' g\nGold value: Rs '+f(v)+'\nWith making: Rs '+f(v+(num('x')||0))});
+
+calc('instal','💳','Installment Calculator',I('p','Price (Rs)')+I('d','Down payment (Rs)')+I('n','Number of months')+I('m','Yearly markup % (0 if none)','number','0'),function(){var p=num('p')-(num('d')||0),n=num('n'),r=(num('m')||0)/1200;need(p>0&&n>=1&&r>=0);var e=r?p*r/(1-Math.pow(1+r,-n)):p/n;return 'Monthly: Rs '+f(e)+'\nTotal installments: Rs '+f(e*n)+'\nMarkup paid: Rs '+f(e*n-p)+'\nSellers may calculate differently. Check their terms.'});
+
+calc('elec','💡','Electricity Cost',I('w','Appliance watts')+I('c','How many','number','1')+I('h','Hours per day')+I('r','Rate per unit (from your bill, Rs)'),function(){var u=num('w')*num('c')*num('h')*30/1000;need(u>=0&&num('r')>=0);return 'Units in 30 days: '+f(u)+'\nEstimated cost: Rs '+f(u*num('r'))+'\nTaxes and slab changes are not included.'});
+
+calc('committee','🤝','Committee Calculator',A('l','Member names in turn order, one per line')+I('a','Monthly amount per member (Rs)')+I('s','Start month','month'),function(){var l=val('l').split('\n').filter(function(x){return x.trim()}),a=num('a'),s=val('s').split('-');need(l.length>1&&a>0&&s.length===2);
+return 'Each turn receives: Rs '+f(a*l.length)+'\n'+l.map(function(x,i){return new Date(+s[0],s[1]-1+i,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+' - '+x}).join('\n')},'Make schedule');
+
+calc('bill','🍽️','Bill Splitter',I('t','Total bill (Rs)')+I('p','People')+I('x','Tip %','number','0'),function(){var t=num('t')*(1+(num('x')||0)/100),p=num('p');need(t>0&&p>=1&&p%1===0);return 'Total: Rs '+f(t)+'\nEach pays: Rs '+f(t/p)});
+
+calc('fuel','⛽','Fuel Cost',I('d','Distance (km)')+I('m','Mileage (km per litre)')+I('r','Petrol price per litre (Rs)')+I('p','People sharing','number','1'),function(){var l=num('d')/num('m'),c=l*num('r');need(num('m')>0&&c>=0&&num('p')>=1);return 'Fuel: '+f(l)+' litres\nCost: Rs '+f(c)+'\nPer person: Rs '+f(c/num('p'))});
+
+calc('savings','🐖','Savings Goal',I('t','Target (Rs)')+I('s','Already saved (Rs)','number','0')+I('n','Months left'),function(){var x=Math.max(0,num('t')-(num('s')||0)),n=num('n');need(num('t')>0&&n>=1);return 'Save each month: Rs '+f(x/n)});
+
+calc('wage','⏱️','Salary Per Day / Hour',I('s','Monthly salary (Rs)')+I('d','Working days a month','number','26')+I('h','Hours a day','number','8'),function(){var d=num('s')/num('d');need(num('s')>0&&num('d')>0&&num('h')>0);return 'Per day: Rs '+f(d)+'\nPer hour: Rs '+f(d/num('h'))});
+
+add('passport','🪪','Passport Photo Maker',F('i','Photo (face in the middle)','image/*')+S('s','Size',['35 x 45 mm','2 x 2 inch'])+I('y','Move crop: 0 is top, 100 is bottom','range','50'),function(){btn('Make 4x6 sheet',function(){var x=file('i');clear();return image(x).then(function(i){var two=val('s')[0]==='2',w=two?600:413,h=two?600:531,k=Math.max(w/i.width,h/i.height),sw=w/k,sh=h/k,c=canvas(1200,1800),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1200,1800);
+var cols=two?2:2,rows=3,gx=(1200-cols*w)/(cols+1),gy=(1800-rows*h)/(rows+1);for(var r=0;r<rows;r++)for(var q=0;q<cols;q++)g.drawImage(i,(i.width-sw)/2,(i.height-sh)*num('y')/100,sw,sh,gx+q*(w+gx),(two?0:gy)+r*(h+(two?0:gy)),w,h);
+say('Print on 4x6 inch paper at 100% size. Check the official photo rules first.');return show(c,'passport-sheet.jpg','image/jpeg',.95)})})});
+
+add('convert','🔄','Image Format Converter',F('i','Image','image/*')+S('t','Convert to',['jpg','png','webp']),function(){btn('Convert',function(){var x=file('i'),e=val('t'),type='image/'+(e==='jpg'?'jpeg':e);clear();return image(x).then(function(i){var c=canvas(i.width,i.height),g=c.getContext('2d');if(e==='jpg'){g.fillStyle='#fff';g.fillRect(0,0,i.width,i.height)}g.drawImage(i,0,0);return blob(c,type,.92)}).then(function(b){if(!b||b.type!==type)return say('Your browser cannot make this format.');link(b,'converted.'+e)})})});
+
+add('sign','✍️','Signature Maker','<p>Sign inside the box with your finger or mouse.</p>',function(){var c=canvas(800,300),g=c.getContext('2d'),on=false;c.style.cssText='width:100%;border:2px dashed #999;background:#fff;touch-action:none';$('extra').appendChild(c);g.lineWidth=4;g.lineCap='round';
+function pt(e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*300/r.height]}
+c.onpointerdown=function(e){on=true;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo.apply(g,pt(e))};c.onpointermove=function(e){if(on){g.lineTo.apply(g,pt(e));g.stroke()}};c.onpointerup=c.onpointercancel=function(){on=false};
+function drop(){[].forEach.call($('extra').querySelectorAll('a'),function(a){a.remove()})}
+btn('Save PNG',function(){drop();return blob(c,'image/png').then(function(b){link(b,'signature.png')})});btn('Clear',function(){drop();g.clearRect(0,0,800,300)})});
+
+add('tasbeeh','📿','Tasbeeh Counter','',function(){var n=0;try{n=+localStorage.getItem('ap-tasbeeh')||0}catch(e){}
+function set(v){n=v;say('Count: '+n);try{localStorage.setItem('ap-tasbeeh',n)}catch(e){}}
+btn('Tap to count',function(){set(n+1)});$('btns').lastChild.style.cssText='display:block;width:100%;padding:60px;font-size:1.5rem';btn('Reset',function(){set(0)});set(n)});
+
+calc('hijri','🌒','Hijri Date Converter',I('d','Date','date',today())+S('a','Moon sighting adjustment (days)',['0','-1','-2','1']),function(){var d=new Date(+date('d')+val('a')*864e5);return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{dateStyle:'long',timeZone:'UTC'}).format(d)+'\nApproximate. Local moon sighting may differ.'},'Convert');
+
+add('gpa','🎓','GPA / CGPA Calculator','<div id="rows"></div>'+I('pg','Previous CGPA (optional)')+I('pc','Previous credit hours (optional)'),function(){
+function row(){var d=document.createElement('div');d.style.cssText='display:flex;gap:8px';['Credit hours','Grade points'].forEach(function(p){var i=document.createElement('input');i.type='number';i.step='any';i.placeholder=p;i.setAttribute('aria-label',p);d.appendChild(i)});$('rows').appendChild(d)}
+row();row();row();row();btn('+ Add course',row);btn('Calculate',function(){var c=0,p=0;[].forEach.call($('rows').children,function(d){var a=d.children[0].value,b=d.children[1].value;if(a===''&&b==='')return;need(+a>0&&b!==''&&+b>=0);c+=+a;p+=a*b});need(c>0);
+var t='GPA: '+(p/c).toFixed(2);if(num('pg')>=0&&num('pc')>0)t+='\nCGPA: '+((p+num('pg')*num('pc'))/(c+num('pc'))).toFixed(2);say(t)})});
+
+calc('marks','🏅','Marks & Grade',I('o','Marks obtained')+I('t','Total marks'),function(){var p=num('o')/num('t')*100;need(p>=0&&p<=100);return 'Percentage: '+f(p)+'%\nGrade: '+(p>=80?'A+':p>=70?'A':p>=60?'B':p>=50?'C':p>=40?'D':p>=33?'E':'F')+'\nGrade scales differ between boards.'});
+
+add('timer','⏲️','Stopwatch & Timer',I('m','Countdown minutes (empty for stopwatch)'),function(){btn('Start',function(){clearInterval(TM);var m=num('m'),s=Date.now();function tick(){var e=(Date.now()-s)/1000,t=m>0?Math.max(0,Math.ceil(m*60-e)):Math.floor(e);say(Math.floor(t/60)+':'+('0'+t%60).slice(-2));if(m>0&&!t){clearInterval(TM);say('Time is up!')}}tick();TM=setInterval(tick,250)});btn('Stop',function(){clearInterval(TM)})});
+
+add('textcase','🔠','Text Case Converter',A('t','Your text'),function(){
+[['UPPER',function(s){return s.toUpperCase()}],['lower',function(s){return s.toLowerCase()}],['Title Case',function(s){return s.toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()})}],['Sentence case',function(s){return s.toLowerCase().replace(/(^\s*|[.!?]\s+)\S/g,function(c){return c.toUpperCase()})}]].forEach(function(c){btn(c[0],function(){$('t').value=c[1]($('t').value)})})});
+
+calc('picker','🎲','Random Picker',A('l','Names, one per line')+I('n','How many to pick','number','1'),function(){var l=val('l').split('\n').filter(function(x){return x.trim()}),n=num('n'),o=[];need(n>=1&&n<=l.length&&n%1===0);while(o.length<n)o.push(l.splice(rnd(l.length),1)[0]);return o.join('\n')},'Pick');
+
+function route(){clearInterval(TM);var t=T.filter(function(x){return '#'+x.id===location.hash})[0];
 if(window.speechSynthesis)speechSynthesis.cancel();
 $('home').hidden=!!t;$('view').hidden=!t;$('btns').innerHTML='';$('form').innerHTML='';clear();
 if(t){$('title').textContent=t.icon+' '+t.name;$('form').innerHTML=t.html;t.init();scrollTo(0,0)}}
 T.forEach(function(t){var b=document.createElement('button');b.type='button';b.innerHTML='<b>'+t.icon+'</b>';b.append(t.name);b.onclick=function(){location.hash=t.id};$('grid').appendChild(b)});
-var C={Money:'zakat invoice margin discount percent',Files:'qr image mark jpgpdf pdf card',Life:'age bmi due names',Utility:'dates units words password speech'},cat='All';
+var C={Money:'zakat invoice margin discount percent gold instal elec committee bill fuel savings wage',Files:'qr image mark jpgpdf pdf card passport convert sign',Life:'age bmi due names tasbeeh hijri gpa marks',Utility:'dates units words password speech land timer textcase picker'},cat='All';
 function filter(){var q=$('search').value.toLowerCase();[].forEach.call($('grid').children,function(b){b.hidden=b.textContent.toLowerCase().indexOf(q)<0||(cat!=='All'&&b.dataset.c!==cat)});
 [].forEach.call($('chips').children,function(b){b.setAttribute('aria-pressed',b.textContent===cat)})}
 [].forEach.call($('grid').children,function(b,i){for(var k in C)if(C[k].split(' ').indexOf(T[i].id)>-1)b.dataset.c=k});
