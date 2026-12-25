@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Free Tools | Aassan Pak</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f4ee;color:#1c2b22;line-height:1.5}
+header{background:#1f3a29;color:#fff;text-align:center;padding:26px 16px;border-bottom:4px solid #c8912b}
+h1,h2{font-family:Georgia,serif;margin:0 0 10px}main{max-width:900px;margin:auto;padding:16px}
+input,select,textarea{display:block;width:100%;font:1rem Arial;padding:11px;margin:4px 0 12px;border:1px solid #cfc8b2;border-radius:8px;background:#fff;color:#1c2b22}
+label{font-weight:700;font-size:.85rem}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#grid button{background:#fff;border:1px solid #dbd5c2;border-radius:14px;padding:18px 10px;font:700 .9rem Arial;color:#1f3a29;cursor:pointer}
+#grid button:hover{border-color:#c8912b}#grid b{display:block;font-size:2rem}
+#tool{background:#fff;border:1px solid #dbd5c2;border-radius:14px;padding:18px}
+.btn{background:#c8912b;border:0;border-radius:8px;padding:11px 16px;font-weight:700;color:#1c2b22;cursor:pointer;margin:0 8px 10px 0}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2e9;border-radius:8px;padding:12px;margin:6px 0}#out:empty{display:none}
+#extra img,#extra canvas{max-width:100%;height:auto;margin:8px 0}#extra a{display:block;margin:8px 0;font-weight:700;color:#1f3a29}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px;text-align:left}
+[hidden]{display:none!important}
+@media print{header,#back,#form,.btn,#out{display:none!important}#tool{border:0}}
+</style>
+</head>
+<body>
+<header><h1>Aassan Pak Tools</h1>Free, simple, no signup</header>
+<main>
+<div id="home"><input id="search" type="search" placeholder="Search tools" aria-label="Search tools"><div id="grid"></div></div>
+<div id="view" hidden>
+<button class="btn" id="back" type="button">← All tools</button>
+<div id="tool"><h2 id="title"></h2><div id="form"></div><div id="btns"></div><div id="out" aria-live="polite"></div><div id="extra"></div></div>
+</div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},T=[];
+function val(i){return $(i).value.trim()}
+function num(i){return val(i)===''?NaN:+val(i)}
+function f(n){return n.toLocaleString('en-PK',{maximumFractionDigits:2})}
+function say(t){$('out').textContent=t}
+function I(id,label,type,v){return '<label>'+label+'<input id="'+id+'" type="'+(type||'number')+'" step="any" value="'+(v||'')+'"></label>'}
+function A(id,label,v){return '<label>'+label+'<textarea id="'+id+'" rows="5">'+(v||'')+'</textarea></label>'}
+function S(id,label,o){return '<label>'+label+'<select id="'+id+'">'+o.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label>'}
+function F(id,label,accept,many){return '<label>'+label+'<input id="'+id+'" type="file" accept="'+accept+'"'+(many?' multiple':'')+'></label>'}
+function btn(label,fn){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;
+b.onclick=function(){Promise.resolve().then(fn).catch(function(e){say('Could not do this: '+(e.message||e))})};$('btns').appendChild(b)}
+function add(id,icon,name,html,init){T.push({id:id,icon:icon,name:name,html:html,init:init})}
+function link(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='⬇ Download '+name;$('extra').appendChild(a)}
+function clear(){$('extra').innerHTML='';say('')}
+function lib(src){return new Promise(function(ok,no){if(document.querySelector('script[src="'+src+'"]'))return ok();var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){s.remove();no(Error('Check your internet connection and try again'))};document.head.appendChild(s)})}
+var CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+function pdfLib(){return lib(CDN+'pdf-lib/1.17.1/pdf-lib.min.js')}
+function file(i){var x=$(i).files[0];if(!x)throw Error('Choose a file first');return x}
+function image(x){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){no(Error('This image cannot be read'))};i.src=URL.createObjectURL(x)})}
+function canvas(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function blob(c,type,q){return new Promise(function(ok){c.toBlob(ok,type,q)})}
+function show(c,name,type,q){return blob(c,type,q).then(function(b){$('extra').appendChild(c);link(b,name);return b})}
+function pdfBlob(d){return d.save().then(function(b){return new Blob([b],{type:'application/pdf'})})}
+function diff(a,b){function addM(m){var x=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+m,1)),last=new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate();x.setUTCDate(Math.min(a.getUTCDate(),last));return x}
+var m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();if(addM(m)>b)m--;
+return Math.floor(m/12)+' years, '+m%12+' months, '+Math.round((b-addM(m))/864e5)+' days\nTotal days: '+f((b-a)/864e5)}
+function today(){var n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function date(i){var d=$(i).valueAsDate;if(!d)throw Error('Choose the date');return d}
+
+add('age','🎂','Age Calculator',I('a','Date of birth','date')+I('b','Age on','date',today()),function(){btn('Calculate',function(){var a=date('a'),b=date('b');say(a>b?'Date of birth is after the second date.':diff(a,b))})});
+
+add('zakat','🕌','Zakat Calculator',I('r','Today’s silver price per tola (Rs)')+I('c','Cash and bank money (Rs)')+I('g','Value of gold and silver (Rs)')+I('s','Business stock and investments (Rs)')+I('d','Debts due now (Rs)'),function(){btn('Calculate',function(){if(!(num('r')>0))return say('Enter the silver price.');
+var n=52.5*num('r'),t=(num('c')||0)+(num('g')||0)+(num('s')||0)-(num('d')||0);
+say('Nisab (52.5 tola silver): Rs '+f(n)+'\nNet assets: Rs '+f(t)+'\nZakat due: Rs '+f(t>=n?t*.025:0)+'\nThis is an estimate. Ask a scholar about your own case.')})});
+
+add('invoice','🧾','Invoice / Quotation',S('k','Type',['Invoice','Quotation'])+I('b','Your business name','text')+I('c','Customer name','text')+A('l','Items, one per line: name, quantity, price','Item one, 2, 500'),function(){btn('Create',function(){clear();var t=document.createElement('table'),sum=0;
+function row(a){var r=t.insertRow();a.forEach(function(x){r.insertCell().textContent=x})}
+row(['Item','Qty','Price','Amount']);
+val('l').split('\n').filter(Boolean).forEach(function(line){var p=line.split(','),price=+p.pop(),q=+p.pop(),n=p.join(',');if(!n||isNaN(q*price))throw Error('Check this line: '+line);sum+=q*price;row([n,q,f(price),f(q*price)])});
+row(['Total (Rs)','','',f(sum)]);
+var h=document.createElement('h2');h.textContent=val('k')+' - '+val('b');var p=document.createElement('p');p.textContent='To: '+val('c')+' | Date: '+today();$('extra').append(h,p,t)});btn('Print / Save PDF',function(){print()})});
+
+add('margin','📈','Profit Margin',I('c','Cost price')+I('s','Selling price'),function(){btn('Calculate',function(){var c=num('c'),s=num('s');say(c>0&&s>0?'Profit: Rs '+f(s-c)+'\nMargin: '+f((s-c)/s*100)+'%\nMarkup: '+f((s-c)/c*100)+'%':'Enter both prices.')})});
+
+add('discount','🏷️','Discount Price',I('p','Original price')+I('d','Discount %'),function(){btn('Calculate',function(){var p=num('p'),d=num('d');say(p>=0&&d>=0&&d<=100?'Pay: Rs '+f(p*(1-d/100))+'\nYou save: Rs '+f(p*d/100):'Enter a price and a discount from 0 to 100.')})});
+
+add('bmi','⚖️','BMI & Calories',S('x','Sex',['Male','Female'])+I('a','Age (18 or over)')+I('w','Weight (kg)')+I('h','Height (cm)')+S('l','Activity',['Low','Light','Moderate','High']),function(){btn('Calculate',function(){var a=num('a'),w=num('w'),h=num('h');if(!(a>=18&&w>0&&h>0))return say('For adults only. Enter age, weight and height.');
+var b=w/Math.pow(h/100,2),r=10*w+6.25*h-5*a+(val('x')==='Male'?5:-161),m={Low:1.2,Light:1.375,Moderate:1.55,High:1.725}[val('l')];
+say('BMI: '+b.toFixed(1)+' ('+(b<18.5?'underweight':b<25?'healthy range':b<30?'overweight':'obesity range')+')\nEstimated daily calories to keep this weight: '+f(Math.round(r*m))+'\nA general guide, not medical advice.')})});
+
+add('due','🤰','Pregnancy Due Date',I('d','First day of last period','date'),function(){btn('Calculate',function(){var d=date('d'),n=Math.floor((new Date(today())-d)/864e5);if(n<0||n>300)return say('Check the date.');
+say('Estimated due date: '+new Date(+d+280*864e5).toLocaleDateString('en-GB',{timeZone:'UTC',dateStyle:'long'})+'\nToday: week '+Math.floor(n/7)+', day '+n%7+'\nOnly a doctor can confirm this.')})});
+
+add('percent','％','Percentage',I('a','Number A')+I('b','Number B'),function(){btn('Calculate',function(){var a=num('a'),b=num('b');if(isNaN(a+b))return say('Enter both numbers.');say(a+'% of '+b+' = '+f(a*b/100)+(b?'\nA is '+f(a/b*100)+'% of B':'')+(a?'\nChange from A to B: '+f((b-a)/Math.abs(a)*100)+'%':''))})});
+
+add('dates','📅','Date Difference',I('a','Start','date')+I('b','End','date'),function(){btn('Calculate',function(){var a=date('a'),b=date('b');say(a<b?diff(a,b):diff(b,a))})});
+
+var U={Metre:['L',1],Kilometre:['L',1000],Foot:['L',.3048],Inch:['L',.0254],Kilogram:['W',1],Gram:['W',.001],Pound:['W',.45359237],Tola:['W',.0116638],Maund:['W',40]};
+add('units','📏','Unit Converter',I('v','Value')+S('a','From',Object.keys(U))+S('b','To',Object.keys(U)),function(){btn('Convert',function(){var a=U[val('a')],b=U[val('b')];say(isNaN(num('v'))?'Enter a value.':a[0]!==b[0]?'Choose two units of the same type.':f(num('v')*a[1]/b[1])+' '+val('b'))})});
+
+add('words','✏️','Word Counter',A('t','Your text'),function(){$('t').oninput=function(){var v=this.value,w=v.trim()?v.trim().split(/\s+/).length:0;say('Words: '+w+'\nCharacters: '+v.length+'\nReading time: about '+Math.ceil(w/200)+' min')}});
+
+add('qr','🔳','QR Code',I('t','Link or text','text'),function(){btn('Create',function(){if(!val('t'))return say('Enter a link or text.');return lib(CDN+'qrcodejs/1.0.0/qrcode.min.js').then(function(){clear();var d=document.createElement('div');new QRCode(d,{text:val('t'),width:256,height:256});var c=canvas(288,288),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,288,288);x.drawImage(d.querySelector('canvas'),16,16);return show(c,'qr.png')})})});
+
+add('image','🖼️','Image Compress / Resize',F('i','Image','image/*')+I('w','New width in pixels (empty keeps size)')+I('q','Quality 10 to 100','number','70'),function(){btn('Compress',function(){var x=file('i');clear();return image(x).then(function(i){var w=num('w')>0?num('w'):i.width,c=canvas(w,Math.round(i.height*w/i.width)),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);return show(c,'compressed.jpg','image/jpeg',Math.min(100,Math.max(10,num('q')||70))/100)}).then(function(b){say('Before: '+f(x.size/1024)+' KB\nAfter: '+f(b.size/1024)+' KB')})})});
+
+add('mark','💧','Watermark',F('i','Photo','image/*')+I('t','Watermark text','text','Aassan Pak')+F('g','Logo (optional)','image/*'),function(){btn('Add watermark',function(){var x=file('i'),g=$('g').files[0];clear();return Promise.all([image(x),g&&image(g)]).then(function(r){var i=r[0],l=r[1],c=canvas(i.width,i.height),k=c.getContext('2d'),s=Math.max(14,i.width/22);k.drawImage(i,0,0);k.globalAlpha=.65;k.font='bold '+s+'px Arial';k.textAlign='right';k.fillStyle='#fff';k.shadowColor='#000';k.shadowBlur=4;k.fillText(val('t'),i.width-s/2,i.height-s/2);if(l){var w=i.width/5;k.drawImage(l,s/2,s/2,w,l.height*w/l.width)}return show(c,'watermarked.jpg','image/jpeg',.92)})})});
+
+add('jpgpdf','📄','JPG ⇄ PDF',F('i','Images (to make a PDF)','image/*',1)+F('p','PDF (to make images)','application/pdf'),function(){
+btn('Images to PDF',function(){var list=[].slice.call($('i').files);if(!list.length)return say('Choose images first.');clear();return pdfLib().then(function(){return PDFLib.PDFDocument.create()}).then(function(d){return list.reduce(function(q,x){return q.then(function(){return image(x)}).then(function(i){var c=canvas(i.width,i.height),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,i.width,i.height);g.drawImage(i,0,0);return d.embedJpg(c.toDataURL('image/jpeg',.92))}).then(function(j){d.addPage([j.width,j.height]).drawImage(j,{x:0,y:0,width:j.width,height:j.height})})},Promise.resolve()).then(function(){return pdfBlob(d)})}).then(function(b){link(b,'images.pdf')})});
+btn('PDF to JPG',function(){var x=file('p');clear();say('Working...');return lib(CDN+'pdf.js/3.11.174/pdf.min.js').then(function(){pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';return x.arrayBuffer()}).then(function(b){return pdfjsLib.getDocument({data:b,isEvalSupported:false}).promise}).then(function(d){var q=Promise.resolve();for(let n=1;n<=d.numPages;n++)q=q.then(function(){return d.getPage(n)}).then(function(p){var v=p.getViewport({scale:1.6}),c=canvas(v.width,v.height);return p.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){return show(c,'page-'+n+'.jpg','image/jpeg',.9)})});return q.then(function(){say('Done.')})})})});
+
+add('pdf','✂️','PDF Merge / Split',F('p','PDF files (choose several to merge)','application/pdf',1)+I('r','Pages to take out, for split (example: 1-3)','text'),function(){
+function run(split){var list=[].slice.call($('p').files);if(list.length<(split?1:2))return say(split?'Choose a PDF.':'Choose at least two PDFs.');clear();return pdfLib().then(function(){return PDFLib.PDFDocument.create()}).then(function(out){return list.slice(0,split?1:list.length).reduce(function(q,x){return q.then(function(){return x.arrayBuffer()}).then(function(b){return PDFLib.PDFDocument.load(b)}).then(function(d){var ids=d.getPageIndices();if(split){var m=val('r').match(/^(\d+)(?:\s*-\s*(\d+))?$/),a=m&&+m[1],z=m&&+(m[2]||m[1]);if(!m||a<1||z<a||z>ids.length)throw Error('Enter pages between 1 and '+ids.length);ids=ids.slice(a-1,z)}return out.copyPages(d,ids).then(function(p){p.forEach(function(y){out.addPage(y)})})})},Promise.resolve()).then(function(){return pdfBlob(out)})}).then(function(b){link(b,split?'split.pdf':'merged.pdf')})}
+btn('Merge',function(){return run(false)});btn('Split',function(){return run(true)})});
+
+add('card','🌙','Quote & Dua Card',S('s','Ready text',['رَبِّ زِدْنِي عِلْمًا','رَبِّ اشْرَحْ لِي صَدْرِي','Small steps every day.'])+A('t','Card text (edit freely)','رَبِّ زِدْنِي عِلْمًا'),function(){$('s').onchange=function(){$('t').value=this.value};btn('Create card',function(){clear();var c=canvas(1080,1080),g=c.getContext('2d');g.fillStyle='#1f3a29';g.fillRect(0,0,1080,1080);g.strokeStyle='#c8912b';g.lineWidth=8;g.strokeRect(40,40,1000,1000);g.fillStyle='#fff';g.font='56px Georgia';g.textAlign='center';
+var lines=[],line='';val('t').split(/\s+/).forEach(function(w){var t=line?line+' '+w:w;if(g.measureText(t).width>880&&line){lines.push(line);line=w}else line=t});lines.push(line);
+lines.slice(0,10).forEach(function(l,i,a){g.fillText(l,540,540+(i-(a.length-1)/2)*84)});g.fillStyle='#e6c068';g.font='30px Arial';g.fillText('Aassan Pak',540,990);return show(c,'card.png')})});
+
+var N={Boy:'Ahmed:highly praised,Ali:noble,Ayaan:gift of God,Bilal:moisture,Hamza:strong,Hassan:good,Ibrahim:a prophet’s name,Rayyan:a gate of Paradise,Umar:long life,Zayan:bright',Girl:'Aisha:alive,Amna:peaceful,Fatima:name of the Prophet’s daughter,Hania:happy,Hira:name of a cave,Iman:faith,Maryam:mother of Isa,Noor:light,Sana:radiance,Zainab:a fragrant plant'};
+add('names','👶','Baby Names',S('g','Gender',['Boy','Girl'])+I('l','Starting letter or meaning (optional)','text'),function(){btn('Show names',function(){var q=val('l').toLowerCase(),r=N[val('g')].split(',').filter(function(x){var p=x.toLowerCase().split(':');return !q||(q.length===1?p[0][0]===q:p.join(' ').indexOf(q)>-1)});say(r.join('\n').replace(/:/g,' - ')||'No match in this short list.')})});
+
+add('password','🔐','Password Generator',I('n','Length (8 to 64)','number','16'),function(){btn('Generate',function(){var s='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?',n=Math.min(64,Math.max(8,Math.floor(num('n'))||16)),p='',r=new Uint32Array(1),max=4294967296-4294967296%s.length;while(p.length<n){crypto.getRandomValues(r);if(r[0]<max)p+=s[r[0]%s.length]}say(p)})});
+
+add('speech','🎤','Text ⇄ Speech',A('t','Text')+S('l','Speaking language',['en-US','ur-PK']),function(){
+btn('Read aloud',function(){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(val('t'));u.lang=val('l');speechSynthesis.speak(u)});
+btn('Speak to type',function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return say('Voice typing is not supported in this browser. Try Chrome.');var r=new R();r.lang=val('l');r.onresult=function(e){$('t').value+=e.results[0][0].transcript+' '};r.onerror=function(e){say('Microphone error: '+e.error)};r.onend=function(){if($('out').textContent==='Listening...')say('')};say('Listening...');r.start()});
+say('Voice typing may send your audio to your browser’s speech service.')});
+
+function route(){var t=T.filter(function(x){return '#'+x.id===location.hash})[0];
+if(window.speechSynthesis)speechSynthesis.cancel();
+$('home').hidden=!!t;$('view').hidden=!t;$('btns').innerHTML='';$('form').innerHTML='';clear();
+if(t){$('title').textContent=t.icon+' '+t.name;$('form').innerHTML=t.html;t.init();scrollTo(0,0)}}
+T.forEach(function(t){var b=document.createElement('button');b.type='button';b.innerHTML='<b>'+t.icon+'</b>';b.append(t.name);b.onclick=function(){location.hash=t.id};$('grid').appendChild(b)});
+$('search').oninput=function(){var q=this.value.toLowerCase();[].forEach.call($('grid').children,function(b){b.hidden=b.textContent.toLowerCase().indexOf(q)<0})};
+$('back').onclick=function(){location.hash=''};
+onhashchange=route;route();
+</script>
+</body>
+</html>
