@@ -4,30 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>All Free Tools | Aassan Pak</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f4ee;color:#1c2b22;line-height:1.5}
-header{background:#1f3a29;color:#fff;text-align:center;padding:26px 16px;border-bottom:4px solid #c8912b}
-h1,h2{font-family:Georgia,serif;margin:0 0 10px}main{max-width:900px;margin:auto;padding:16px}
-input,select,textarea{display:block;width:100%;font:1rem Arial;padding:11px;margin:4px 0 12px;border:1px solid #cfc8b2;border-radius:8px;background:#fff;color:#1c2b22}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f3f6ef;color:#122318;line-height:1.5}
+.embed body{background:transparent}.embed header{display:none}
+header{background:#0f2a1c;color:#fff;text-align:center;padding:26px 16px}
+h1,h2{font-family:'Bricolage Grotesque',Arial,sans-serif;margin:0 0 10px}main{max-width:1000px;margin:auto;padding:14px 4px 24px}
+input,select,textarea{display:block;width:100%;font:1rem Inter,Arial;padding:12px;margin:5px 0 14px;border:1.5px solid #cdd8ca;border-radius:12px;background:#fff;color:#122318}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #f2c14e;outline-offset:1px}
 label{font-weight:700;font-size:.85rem}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-#grid button{background:#fff;border:1px solid #dbd5c2;border-radius:14px;padding:18px 10px;font:700 .9rem Arial;color:#1f3a29;cursor:pointer}
-#grid button:hover{border-color:#c8912b}#grid b{display:block;font-size:2rem}
-#tool{background:#fff;border:1px solid #dbd5c2;border-radius:14px;padding:18px}
-.btn{background:#c8912b;border:0;border-radius:8px;padding:11px 16px;font-weight:700;color:#1c2b22;cursor:pointer;margin:0 8px 10px 0}
-#out{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2e9;border-radius:8px;padding:12px;margin:6px 0}#out:empty{display:none}
-#extra img,#extra canvas{max-width:100%;height:auto;margin:8px 0}#extra a{display:block;margin:8px 0;font-weight:700;color:#1f3a29}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px;text-align:left}
-[hidden]{display:none!important}
-.item{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr auto;gap:6px}.item .btn{margin:4px 0 12px}
+#search{border:2px solid #f2c14e;border-radius:999px;padding:17px 24px;box-shadow:0 14px 30px #0f2a1c22}
+#chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 20px}
+#chips button{border:1.5px solid #cdd8ca;background:#fff;border-radius:999px;padding:8px 16px;font:600 .85rem Inter,Arial;color:#122318;cursor:pointer}
+#chips button[aria-pressed=true]{background:#0f2a1c;border-color:#0f2a1c;color:#f2c14e}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+#grid button{display:flex;flex-direction:column;align-items:flex-start;gap:18px;text-align:left;background:#fff;border:1px solid #dde5da;border-radius:22px;padding:18px;font:700 1rem 'Bricolage Grotesque',Arial;color:#122318;cursor:pointer}
+#grid button:hover{border-color:#0f2a1c;box-shadow:0 14px 28px #0f2a1c1f}
+#grid b{font-size:1.6rem;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fdefc8}
+#grid [data-c=Money] b{background:#d6f0dc}#grid [data-c=Files] b{background:#dbe8fb}#grid [data-c=Life] b{background:#fbe0d8}
+#tool{background:#fff;border-radius:22px;padding:22px;box-shadow:0 14px 34px #0f2a1c1a}
+.btn{background:#f2c14e;border:0;border-radius:999px;padding:12px 20px;font:700 .9rem Inter,Arial;color:#122318;cursor:pointer;margin:0 8px 10px 0}
+#back{background:#0f2a1c;color:#fff}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f2a1c;color:#fff;border-radius:14px;padding:16px;margin:6px 0}#out:empty{display:none}
+#extra img,#extra canvas{max-width:100%;height:auto;margin:8px 0}#extra a{display:block;margin:8px 0;font-weight:700}
+#extra{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dde5da;padding:8px;text-align:left}
+.item{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr auto;gap:6px}.item .btn{margin:5px 0 14px}
 @media(max-width:600px){.item{grid-template-columns:1fr 1fr 1fr}.item input:first-child{grid-column:1/-1}}
-@media print{#title,header,#back,#form,.btn,#out{display:none!important}#tool{border:0}}
+[hidden]{display:none!important}
+@media print{header,#title,#back,#form,.btn,#out{display:none!important}#tool{box-shadow:none;padding:0}}
 </style>
 </head>
 <body>
 <header><h1>Aassan Pak Tools</h1>Free, simple, no signup</header>
 <main>
-<div id="home"><input id="search" type="search" placeholder="Search tools" aria-label="Search tools"><div id="grid"></div></div>
+<div id="home"><input id="search" type="search" placeholder="Search tools" aria-label="Search tools"><div id="chips" role="group" aria-label="Categories" style="margin-top:4px"></div><div id="grid"></div></div>
 <div id="view" hidden>
 <button class="btn" id="back" type="button">← All tools</button>
 <div id="tool"><h2 id="title"></h2><div id="form"></div><div id="btns"></div><div id="out" aria-live="polite"></div><div id="extra"></div></div>
@@ -142,7 +152,15 @@ if(window.speechSynthesis)speechSynthesis.cancel();
 $('home').hidden=!!t;$('view').hidden=!t;$('btns').innerHTML='';$('form').innerHTML='';clear();
 if(t){$('title').textContent=t.icon+' '+t.name;$('form').innerHTML=t.html;t.init();scrollTo(0,0)}}
 T.forEach(function(t){var b=document.createElement('button');b.type='button';b.innerHTML='<b>'+t.icon+'</b>';b.append(t.name);b.onclick=function(){location.hash=t.id};$('grid').appendChild(b)});
-$('search').oninput=function(){var q=this.value.toLowerCase();[].forEach.call($('grid').children,function(b){b.hidden=b.textContent.toLowerCase().indexOf(q)<0})};
+var C={Money:'zakat invoice margin discount percent',Files:'qr image mark jpgpdf pdf card',Life:'age bmi due names',Utility:'dates units words password speech'},cat='All';
+function filter(){var q=$('search').value.toLowerCase();[].forEach.call($('grid').children,function(b){b.hidden=b.textContent.toLowerCase().indexOf(q)<0||(cat!=='All'&&b.dataset.c!==cat)});
+[].forEach.call($('chips').children,function(b){b.setAttribute('aria-pressed',b.textContent===cat)})}
+[].forEach.call($('grid').children,function(b,i){for(var k in C)if(C[k].split(' ').indexOf(T[i].id)>-1)b.dataset.c=k});
+['All'].concat(Object.keys(C)).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=function(){cat=k;filter()};$('chips').appendChild(b)});
+$('search').oninput=filter;filter();
+if(window.parent!==window){document.documentElement.className='embed';
+if(window.ResizeObserver)new ResizeObserver(function(){parent.postMessage({apHeight:document.body.offsetHeight+4},'*')}).observe(document.body);
+addEventListener('hashchange',function(){parent.postMessage({apTop:1},'*')})}
 $('back').onclick=function(){location.hash=''};
 onhashchange=route;route();
 </script>
