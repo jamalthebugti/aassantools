@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profit Margin Calculator | Aassan Pak</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f4ee;color:#1c2b22;line-height:1.5}
+main{max-width:520px;margin:auto;padding:16px}h1{font:700 1.5rem Georgia,serif;color:#1f3a29;border-bottom:3px solid #c8912b;padding-bottom:8px}
+h2{font-size:1.05rem;color:#1f3a29;margin-top:0}section{background:#fff;border:1px solid #dbd5c2;border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:.85rem;margin-bottom:10px}input,select{display:block;width:100%;font-size:1rem;padding:11px;margin-top:4px;border:1px solid #dbd5c2;border-radius:8px;background:#fff;color:#1c2b22}
+output{display:block;background:#1f3a29;color:#fff;border-radius:8px;padding:12px;white-space:pre-line}
+button{margin-top:10px;padding:10px 16px;border:0;border-radius:8px;background:#c8912b;color:#1c2b22;font-weight:700;cursor:pointer}</style>
+</head>
+<body>
+<main>
+<h1>Profit Margin Calculator</h1>
+<section><h2>Find margin and markup</h2><label>Cost price (Rs)<input id="c" type="number" min="0" step="any" inputmode="decimal"></label><label>Selling price (Rs)<input id="s" type="number" min="0" step="any" inputmode="decimal"></label><output id="r" aria-live="polite"></output><button type="button" onclick="copy('r',this)">Copy result</button></section><section><h2>Find selling price</h2><label>Cost price (Rs)<input id="c2" type="number" min="0" step="any" inputmode="decimal"></label><label>Wanted margin (%)<input id="m" type="number" min="0" step="any" inputmode="decimal"></label><output id="r2" aria-live="polite"></output><button type="button" onclick="copy('r2',this)">Copy result</button></section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function num(i){var v=$(i).value;return v===''?NaN:Number(v)}
+function f(n){return n.toLocaleString('en-PK',{maximumFractionDigits:4})}
+function copy(id,b){var t=$(id).textContent;function fail(){b.textContent='Select the result and copy it'}
+if(!navigator.clipboard)return fail();navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy result'},1500)},fail)}
+function run(){var c=num('c'),s=num('s'),c2=num('c2'),m=num('m');
+$('r').textContent=c>0&&s>0?(s<c?'Loss: Rs ':'Profit: Rs ')+f(Math.abs(s-c))+'\nMargin: '+f((s-c)/s*100)+'%\nMarkup: '+f((s-c)/c*100)+'%':'Enter cost and selling price.';
+$('r2').textContent=c2>0&&m>=0&&m<100?'Selling price: Rs '+f(c2/(1-m/100))+'\nProfit: Rs '+f(c2/(1-m/100)-c2):'Enter cost and a margin below 100.'}
+document.addEventListener('input',run);run();
+</script>
+</body>
+</html>

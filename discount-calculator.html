@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discount Price Calculator | Aassan Pak</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f4ee;color:#1c2b22;line-height:1.5}
+main{max-width:520px;margin:auto;padding:16px}h1{font:700 1.5rem Georgia,serif;color:#1f3a29;border-bottom:3px solid #c8912b;padding-bottom:8px}
+h2{font-size:1.05rem;color:#1f3a29;margin-top:0}section{background:#fff;border:1px solid #dbd5c2;border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:.85rem;margin-bottom:10px}input,select{display:block;width:100%;font-size:1rem;padding:11px;margin-top:4px;border:1px solid #dbd5c2;border-radius:8px;background:#fff;color:#1c2b22}
+output{display:block;background:#1f3a29;color:#fff;border-radius:8px;padding:12px;white-space:pre-line}
+button{margin-top:10px;padding:10px 16px;border:0;border-radius:8px;background:#c8912b;color:#1c2b22;font-weight:700;cursor:pointer}</style>
+</head>
+<body>
+<main>
+<h1>Discount Price Calculator</h1>
+<section><label>Original price (Rs)<input id="p" type="number" min="0" step="any" inputmode="decimal"></label><label>Discount (%)<input id="d" type="number" min="0" step="any" inputmode="decimal"></label><label>Extra discount (%), optional<input id="e" type="number" min="0" step="any" inputmode="decimal"></label><label>Quantity, optional<input id="q" type="number" min="0" step="any" inputmode="decimal"></label><output id="r" aria-live="polite"></output><button type="button" onclick="copy('r',this)">Copy result</button></section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function num(i){var v=$(i).value;return v===''?NaN:Number(v)}
+function f(n){return n.toLocaleString('en-PK',{maximumFractionDigits:4})}
+function copy(id,b){var t=$(id).textContent;function fail(){b.textContent='Select the result and copy it'}
+if(!navigator.clipboard)return fail();navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy result'},1500)},fail)}
+function run(){var p=num('p'),d=num('d'),e=num('e')||0,q=$('q').value===''?1:num('q');
+if(!(p>=0&&d>=0&&d<=100&&e>=0&&e<=100&&q>0)){$('r').textContent='Enter a price and a discount from 0 to 100.';return}
+var u=p*(1-d/100)*(1-e/100);
+$('r').textContent='Price per item: Rs '+f(u)+'\nTotal to pay: Rs '+f(u*q)+'\nYou save: Rs '+f((p-u)*q)}
+document.addEventListener('input',run);run();
+</script>
+</body>
+</html>
