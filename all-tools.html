@@ -19,7 +19,9 @@ label{font-weight:700;font-size:.85rem}
 #extra img,#extra canvas{max-width:100%;height:auto;margin:8px 0}#extra a{display:block;margin:8px 0;font-weight:700;color:#1f3a29}
 table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px;text-align:left}
 [hidden]{display:none!important}
-@media print{header,#back,#form,.btn,#out{display:none!important}#tool{border:0}}
+.item{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr auto;gap:6px}.item .btn{margin:4px 0 12px}
+@media(max-width:600px){.item{grid-template-columns:1fr 1fr 1fr}.item input:first-child{grid-column:1/-1}}
+@media print{#title,header,#back,#form,.btn,#out{display:none!important}#tool{border:0}}
 </style>
 </head>
 <body>
@@ -67,12 +69,21 @@ add('zakat','🕌','Zakat Calculator',I('r','Today’s silver price per tola (Rs
 var n=52.5*num('r'),t=(num('c')||0)+(num('g')||0)+(num('s')||0)-(num('d')||0);
 say('Nisab (52.5 tola silver): Rs '+f(n)+'\nNet assets: Rs '+f(t)+'\nZakat due: Rs '+f(t>=n?t*.025:0)+'\nThis is an estimate. Ask a scholar about your own case.')})});
 
-add('invoice','🧾','Invoice / Quotation',S('k','Type',['Invoice','Quotation'])+I('b','Your business name','text')+I('c','Customer name','text')+A('l','Items, one per line: name, quantity, price','Item one, 2, 500'),function(){btn('Create',function(){clear();var t=document.createElement('table'),sum=0;
+add('invoice','🧾','Invoice / Quotation',S('k','Type',['Invoice','Quotation'])+I('b','Your business name','text')+I('c','Customer name','text')+'<label>Items</label><div id="rows"></div>',function(){
+function addRow(){var d=document.createElement('div');d.className='item';
+[['Item name','text'],['Qty','number'],['Unit (PCS, KG)','text'],['Price','number']].forEach(function(c){var i=document.createElement('input');i.placeholder=c[0];i.setAttribute('aria-label',c[0]);i.type=c[1];i.step='any';i.min=0;d.appendChild(i)});
+var x=document.createElement('button');x.type='button';x.className='btn';x.textContent='✕';x.setAttribute('aria-label','Remove item');x.onclick=function(){d.remove()};d.appendChild(x);$('rows').appendChild(d)}
+addRow();addRow();btn('+ Add item',addRow);
+btn('Create',function(){clear();var t=document.createElement('table'),sum=0,count=0;
 function row(a){var r=t.insertRow();a.forEach(function(x){r.insertCell().textContent=x})}
-row(['Item','Qty','Price','Amount']);
-val('l').split('\n').filter(Boolean).forEach(function(line){var p=line.split(','),price=+p.pop(),q=+p.pop(),n=p.join(',');if(!n||isNaN(q*price))throw Error('Check this line: '+line);sum+=q*price;row([n,q,f(price),f(q*price)])});
-row(['Total (Rs)','','',f(sum)]);
-var h=document.createElement('h2');h.textContent=val('k')+' - '+val('b');var p=document.createElement('p');p.textContent='To: '+val('c')+' | Date: '+today();$('extra').append(h,p,t)});btn('Print / Save PDF',function(){print()})});
+row(['Item','Qty','Unit','Price (Rs)','Amount (Rs)']);
+[].forEach.call($('rows').children,function(d,n){var v=[].map.call(d.querySelectorAll('input'),function(i){return i.value.trim()});if(!v.join(''))return;
+if(!v[0]||!(+v[1]>0)||v[3]===''||!(+v[3]>=0))throw Error('Item '+(n+1)+' needs a name, quantity and price.');
+var a=v[1]*v[3];sum+=a;count++;row([v[0],v[1],v[2],f(+v[3]),f(a)])});
+if(!count)return say('Add at least one item.');
+row(['Total','','','',f(sum)]);
+var h=document.createElement('h2');h.textContent=val('k')+(val('b')?' - '+val('b'):'');var q=document.createElement('p');q.textContent='To: '+val('c')+' | Date: '+today();$('extra').append(h,q,t)});
+btn('Print / Save PDF',function(){if(!$('extra').children.length)return say('Tap Create first.');print()})});
 
 add('margin','📈','Profit Margin',I('c','Cost price')+I('s','Selling price'),function(){btn('Calculate',function(){var c=num('c'),s=num('s');say(c>0&&s>0?'Profit: Rs '+f(s-c)+'\nMargin: '+f((s-c)/s*100)+'%\nMarkup: '+f((s-c)/c*100)+'%':'Enter both prices.')})});
 
@@ -112,8 +123,12 @@ add('card','🌙','Quote & Dua Card',S('s','Ready text',['رَبِّ زِدْن�
 var lines=[],line='';val('t').split(/\s+/).forEach(function(w){var t=line?line+' '+w:w;if(g.measureText(t).width>880&&line){lines.push(line);line=w}else line=t});lines.push(line);
 lines.slice(0,10).forEach(function(l,i,a){g.fillText(l,540,540+(i-(a.length-1)/2)*84)});g.fillStyle='#e6c068';g.font='30px Arial';g.fillText('Aassan Pak',540,990);return show(c,'card.png')})});
 
-var N={Boy:'Ahmed:highly praised,Ali:noble,Ayaan:gift of God,Bilal:moisture,Hamza:strong,Hassan:good,Ibrahim:a prophet’s name,Rayyan:a gate of Paradise,Umar:long life,Zayan:bright',Girl:'Aisha:alive,Amna:peaceful,Fatima:name of the Prophet’s daughter,Hania:happy,Hira:name of a cave,Iman:faith,Maryam:mother of Isa,Noor:light,Sana:radiance,Zainab:a fragrant plant'};
-add('names','👶','Baby Names',S('g','Gender',['Boy','Girl'])+I('l','Starting letter or meaning (optional)','text'),function(){btn('Show names',function(){var q=val('l').toLowerCase(),r=N[val('g')].split(',').filter(function(x){var p=x.toLowerCase().split(':');return !q||(q.length===1?p[0][0]===q:p.join(' ').indexOf(q)>-1)});say(r.join('\n').replace(/:/g,' - ')||'No match in this short list.')})});
+var N={Boy:'Aamir:prosperous|Abbas:lion|Abdullah:servant of Allah|Adil:just|Adnan:settler|Ahmed:highly praised|Ali:noble, high|Amin:trustworthy|Anas:friendliness|Arsalan:lion|Asim:protector|Babar:tiger|Badar:full moon|Basit:one who expands|Bilal:moisture, water|Burhan:clear proof|Bashir:bringer of good news|Daniyal:God is my judge|Danish:knowledge|Dawood:a prophet’s name|Dilawar:brave|Ehsan:kindness|Ehtisham:dignity|Emad:pillar, support|Fahad:leopard|Faisal:decisive|Faraz:height|Farhan:joyful|Farooq:one who tells right from wrong|Fawad:heart|Ghazi:warrior|Ghulam:servant, youth|Ghani:rich, self-sufficient|Haris:guardian|Haroon:a prophet’s name|Hamza:lion, strong|Hasan:good, handsome|Hussain:good, handsome|Huzaifa:a Companion’s name|Ibrahim:a prophet’s name|Idrees:a prophet’s name|Imran:father of Maryam in the Quran|Ismail:a prophet’s name|Irfan:knowledge, awareness|Ilyas:a prophet’s name|Jabir:comforter|Jamal:beauty|Jameel:handsome|Jawad:generous|Junaid:young soldier|Kamal:perfection|Kamran:successful|Kareem:generous|Kashif:revealer|Khalid:eternal|Khurram:cheerful|Laiq:capable|Luqman:a wise man in the Quran|Latif:gentle, kind|Mahmood:praised|Majid:glorious|Mansoor:helped to victory|Moiz:one who gives honour|Muhammad:the praised one|Mustafa:the chosen one|Mohsin:one who does good|Nabeel:noble|Nadeem:companion|Naeem:comfort, bliss|Nasir:helper|Naveed:good news|Noman:blessing|Obaid:little servant|Osama:lion|Owais:a name of an early Muslim|Parvez:victorious|Qadir:capable|Qasim:one who distributes|Qaiser:emperor|Rafay:one who raises|Raheel:traveller|Rashid:rightly guided|Rayyan:a gate of Paradise|Rehan:sweet basil|Rizwan:contentment|Saad:good fortune|Sabir:patient|Salman:safe|Sami:elevated|Sufyan:a classical Arabic name|Shahid:witness|Shoaib:a prophet’s name|Tahir:pure|Talha:a kind of tree|Tariq:morning star|Taha:opening letters of Surah Taha|Tanveer:illumination|Ubaid:little servant|Umair:long life|Umar:long life|Usman:a Companion’s name|Wahab:giver|Waleed:newborn|Waqar:dignity|Waseem:handsome|Yahya:a prophet’s name|Yaqoob:a prophet’s name|Yasir:ease|Yousuf:a prophet’s name|Zafar:victory|Zahid:devout|Zain:beauty|Zakariya:a prophet’s name|Zayan:bright|Zubair:strong',Girl:'Aabida:worshipper|Adeela:just|Afshan:sprinkling|Aisha:alive, living well|Aleena:soft, delicate|Amna:safe, peaceful|Anum:blessing from God|Aqsa:farthest|Areeba:clever|Asma:lofty names|Bareera:pious|Basma:smile|Bisma:smile|Bushra:good news|Benish:insight|Dua:prayer|Dania:near|Durdana:pearl|Dilshad:happy heart|Eman:faith|Eshal:a flower of Paradise|Erum:a name of Paradise|Fareeha:joyful|Fatima:daughter of the Prophet|Farah:joy|Fiza:breeze, air|Fakhira:proud, excellent|Ghazala:gazelle|Ghania:beautiful, self-sufficient|Hafsa:young lioness|Haleema:gentle, patient|Hania:happy|Hiba:gift|Hina:henna|Hira:name of a cave|Iffat:chastity|Inaya:care|Iqra:read|Isra:night journey|Ifra:height|Jannat:paradise|Javeria:happiness|Jameela:beautiful|Jasia:one who consoles|Kainat:universe|Khadija:first wife of the Prophet|Kiran:ray of light|Kashaf:unveiling|Kulsoom:full cheeks|Laiba:angel of Paradise|Laila:night|Lubna:storax tree|Lamia:radiant|Maham:full moon|Mahnoor:moonlight|Maryam:mother of Isa|Mehwish:moon-like|Minahil:springs of water|Nabila:noble|Nadia:caller|Naila:one who attains|Nida:call|Nimra:pure water|Noor:light|Omaima:little mother|Parveen:the Pleiades stars|Pakeeza:pure|Qurat:coolness, delight|Qudsia:holy, pure|Rabia:spring|Rafia:high, noble|Rameen:obedient|Rida:contentment|Rimsha:bunch of flowers|Ruqayya:daughter of the Prophet|Saba:gentle breeze|Sadia:fortunate|Sahar:dawn|Saima:one who fasts|Sana:radiance, praise|Sara:pure, princess|Sidra:lote tree|Sumaiya:an early Muslim woman|Tahira:pure|Tayyaba:good, pure|Tooba:blessedness|Tasneem:a spring in Paradise|Umaima:little mother|Urooj:rise|Urwa:firm bond|Wajiha:distinguished|Warda:rose|Wafa:loyalty|Yasmeen:jasmine|Yumna:blessed|Yusra:ease|Zainab:a fragrant plant|Zara:blooming flower|Zahra:radiant|Zoya:alive|Zunaira:a flower of Paradise'};
+add('names','👶','Muslim Baby Names',S('g','Gender',['Boy','Girl'])+S('l','First letter',['All'].concat('ABCDEFGHIJKLMNOPQRSTUVWYZ'.split('')))+I('q','Search by name or meaning (optional)','text'),function(){
+function draw(){var l=val('l'),q=val('q').toLowerCase(),t=document.createElement('table'),n=0;
+N[val('g')].split('|').sort().forEach(function(x){var p=x.split(':');if((l!=='All'&&p[0][0]!==l)||p.join(' ').toLowerCase().indexOf(q)<0)return;var r=t.insertRow();r.insertCell().textContent=p[0];r.insertCell().textContent=p[1];n++});
+$('extra').innerHTML='';if(n)$('extra').appendChild(t);say(n?n+' names':'No name found.')}
+['g','l','q'].forEach(function(i){$(i).oninput=draw});draw()});
 
 add('password','🔐','Password Generator',I('n','Length (8 to 64)','number','16'),function(){btn('Generate',function(){var s='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?',n=Math.min(64,Math.max(8,Math.floor(num('n'))||16)),p='',r=new Uint32Array(1),max=4294967296-4294967296%s.length;while(p.length<n){crypto.getRandomValues(r);if(r[0]<max)p+=s[r[0]%s.length]}say(p)})});
 
